@@ -62,6 +62,13 @@ const allPosts: Post[] = [
     description:
       'Reactance, the curiosity gap, and why ownership is what makes learning stick.',
     date: '2026-09-10'
+  },
+  {
+    slug: '9',
+    title: 'In Love With the Leash',
+    description:
+      'Why we brag about exhaustion, defend the grind, and feel strange on a free Sunday.',
+    date: '2026-12-11'
   }
 ];
 
