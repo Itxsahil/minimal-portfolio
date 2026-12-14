@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { renderContactEmail } from "@/lib/contact-email";
 
 function getResend() {
   const key = process.env.NEXT_RESEND_API_KEY;
@@ -39,56 +40,18 @@ export async function POST(request: Request) {
   }
 
   // ------------------------------
-  // 2. BEAUTIFUL EMAIL TEMPLATE
+  // 2. SENDING EMAIL
   // ------------------------------
-  const htmlTemplate = `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>New Message</title>
-</head>
-<body style="margin: 0; padding: 0; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background-color: #f5f5f5; color: #171717;">
-  <div style="max-width: 600px; margin: 40px auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.08);">
-    
-    <!-- Header -->
-    <div style="background-color: #f43f5e; padding: 32px 20px; text-align: center;">
-      <h2 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 700; letter-spacing: -0.5px;">New Contact Message</h2>
-    </div>
+  const { subject, html, text } = renderContactEmail({ email, message });
 
-    <!-- Content -->
-    <div style="padding: 40px 32px;">
-      <div style="margin-bottom: 24px;">
-        <label style="display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #737373; margin-bottom: 8px;">From</label>
-        <p style="margin: 0; font-size: 16px; color: #171717; font-weight: 500;">${email}</p>
-      </div>
-
-      <div>
-        <label style="display: block; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: #737373; margin-bottom: 8px;">Message</label>
-        <div style="background-color: #fff1f2; border-left: 4px solid #f43f5e; border-radius: 8px; padding: 20px; color: #171717; line-height: 1.6; font-size: 15px;">
-          ${message.replace(/\n/g, "<br>")}
-        </div>
-      </div>
-    </div>
-
-    <!-- Footer -->
-    <div style="background-color: #fafafa; padding: 20px; text-align: center; border-top: 1px solid #f5f5f5;">
-      <p style="margin: 0; font-size: 12px; color: #a3a3a3;">Sent via portfolio Contact Form</p>
-    </div>
-  </div>
-</body>
-</html>
-  `;
-
-  // ------------------------------
-  // 3. SENDING EMAIL
-  // ------------------------------
   const { error } = await getResend().emails.send({
     from: "Portfolio <portfolio@sahilkhan.site>",
     to: ["sahilkh9087@gmail.com"],
-    subject: "New Portfolio Message",
-    html: htmlTemplate,
+    // Hitting reply in the inbox answers the visitor, not this address.
+    replyTo: email,
+    subject,
+    html,
+    text,
   });
 
   if (error) {
