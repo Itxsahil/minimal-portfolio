@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { isArticlePath } from '@/lib/routes';
 
 type Heading = { id: string; text: string; depth: number };
 
@@ -12,10 +13,6 @@ const HANDWRITTEN_TOC = /^table of contents$/i;
 
 /** Where in the viewport a heading counts as "being read". */
 const READING_LINE = 0.25;
-
-function isArticle(pathname: string | null) {
-  return /^\/b\/[^/]+\/?$/.test(pathname ?? '');
-}
 
 function readHeadings(): Heading[] {
   return Array.from(
@@ -36,6 +33,10 @@ export function TableOfContents() {
   const [progress, setProgress] = useState(0);
   const [open, setOpen] = useState(false);
   const [atFooter, setAtFooter] = useState(false);
+  // Whether the panel and pill morph into each other. Picking a section
+  // turns it off for that close: the page is scrolling at the same time,
+  // and every section change would restart the morph, dragging it out.
+  const [morph, setMorph] = useState(true);
 
   const pillRef = useRef<HTMLButtonElement>(null);
   const activeItemRef = useRef<HTMLButtonElement>(null);
@@ -45,7 +46,7 @@ export function TableOfContents() {
   // headings again whenever the route changes.
   useEffect(() => {
     setOpen(false);
-    setHeadings(isArticle(pathname) ? readHeadings() : []);
+    setHeadings(isArticlePath(pathname) ? readHeadings() : []);
   }, [pathname]);
 
   // Track the section being read and how far through the page we are.
@@ -118,6 +119,7 @@ export function TableOfContents() {
   const goTo = (heading: Heading) => {
     const el = document.getElementById(heading.id);
     if (!el) return;
+    setMorph(false);
     close(false);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({
@@ -140,15 +142,18 @@ export function TableOfContents() {
       reducedMotion="user"
       transition={{ type: 'spring', stiffness: 420, damping: 38 }}
     >
-      <AnimatePresence>
+      {/* custom reaches the backdrop as it leaves, after it stopped rendering. */}
+      <AnimatePresence custom={morph}>
         {open && (
           <motion.div
             key="toc-backdrop"
             aria-hidden
             className="fixed inset-0 z-[55] bg-white/40 backdrop-blur-sm dark:bg-black/40"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            variants={backdrop}
+            custom={morph}
+            initial="hidden"
+            animate="shown"
+            exit="hidden"
             onClick={() => close(true)}
           />
         )}
@@ -156,7 +161,7 @@ export function TableOfContents() {
 
       <motion.div
         className={`pointer-events-none fixed inset-x-0 bottom-5 flex justify-center ${
-          open ? 'z-[60] px-5' : 'z-40 pl-5 pr-[88px] sm:px-[88px]'
+          open ? 'z-[60] px-5' : 'z-40 px-5'
         }`}
         animate={{ y: hidden ? 96 : 0, opacity: hidden ? 0 : 1 }}
       >
@@ -218,9 +223,12 @@ export function TableOfContents() {
         ) : (
           <motion.button
             ref={pillRef}
-            layoutId="toc"
+            layoutId={morph ? 'toc' : undefined}
             type="button"
-            onClick={() => setOpen(true)}
+            onClick={() => {
+              setMorph(true);
+              setOpen(true);
+            }}
             aria-expanded={false}
             aria-controls="toc-panel"
             aria-label={`Table of contents. Reading: ${current.text}`}
@@ -235,6 +243,14 @@ export function TableOfContents() {
     document.body
   );
 }
+
+const backdrop = {
+  shown: { opacity: 1 },
+  hidden: (morph: boolean) => ({
+    opacity: 0,
+    transition: morph ? undefined : { duration: 0.12 }
+  })
+};
 
 function CurrentSection({
   heading,

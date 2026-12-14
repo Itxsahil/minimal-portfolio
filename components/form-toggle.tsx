@@ -2,12 +2,20 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react'
 import { MailForm } from './mail';
 import { motion } from 'motion/react';
+import { usePathname } from 'next/navigation';
+import { isArticlePath } from '@/lib/routes';
 
 export const ContactButton = () => {
   const [isModalOpen, setModalOpen] = useState<boolean>(false);
   const [viewportInset, setViewportInset] = useState(0);
   const toggleModal = () => setModalOpen((isOpen) => !isOpen);
   const closeModal = () => setModalOpen(false);
+  // Posts keep the bottom of the screen for the table of contents.
+  const onArticle = isArticlePath(usePathname());
+
+  useEffect(() => {
+    if (onArticle) setModalOpen(false);
+  }, [onArticle]);
 
   useEffect(() => {
     if (!isModalOpen) return;
@@ -40,6 +48,8 @@ export const ContactButton = () => {
       window.removeEventListener('resize', updateViewportInset);
     };
   }, []);
+
+  if (onArticle) return null;
 
   return (
     <div
