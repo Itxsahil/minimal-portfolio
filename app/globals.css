@@ -32,6 +32,12 @@ h4 {
   text-wrap: balance;
 }
 
+/* Leave some air above a heading reached through an anchor link. */
+h2[id],
+h3[id] {
+  scroll-margin-top: 2rem;
+}
+
 pre {
   background-color: #16161e;
   border-radius: 0.5rem;

@@ -10,18 +10,42 @@ type ListItemProps = ComponentPropsWithoutRef<'li'>;
 type AnchorProps = ComponentPropsWithoutRef<'a'>;
 type BlockquoteProps = ComponentPropsWithoutRef<'blockquote'>;
 
+/** Plain text of a heading's children, so it can be turned into an id. */
+function textOf(node: React.ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join('');
+  if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
+    return textOf(node.props.children);
+  }
+  return '';
+}
+
+/** "Why Use `Reflect`?" -> "why-use-reflect". Gives headings a stable
+ *  anchor for the table of contents and for links shared by readers. */
+function slugify(node: React.ReactNode) {
+  return (
+    textOf(node)
+      .normalize('NFKD')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || undefined
+  );
+}
+
 const components = {
   h1: (props: HeadingProps) => (
     <h1 className="font-bold text-4xl pt-12 mb-0" {...props} />
   ),
   h2: (props: HeadingProps) => (
     <h2
+      id={slugify(props.children)}
       className="text-gray-800 dark:text-zinc-200 font-medium mt-8 mb-3 text-2xl"
       {...props}
     />
   ),
   h3: (props: HeadingProps) => (
     <h3
+      id={slugify(props.children)}
       className="text-gray-800 dark:text-zinc-200 font-medium mt-8 mb-3"
       {...props}
     />

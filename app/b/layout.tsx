@@ -1,10 +1,4 @@
-// import type { Metadata } from 'next'
-
-// export const metadata: Metadata = {
-//   twitter: {
-//     card: "summary_large_image",
-//   },
-// }
+import { TableOfContents } from '@/components/table-of-contents';
 
 export default function RootLayout({
   children
@@ -14,6 +8,7 @@ export default function RootLayout({
   return (
     <>
       {children}
+      <TableOfContents />
     </>
   );
 }
