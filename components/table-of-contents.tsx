@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { isArticlePath } from '@/lib/routes';
+import { MorphSurface } from './morph-surface';
 
 type Heading = { id: string; text: string; depth: number };
 
@@ -159,24 +160,35 @@ export function TableOfContents() {
         )}
       </AnimatePresence>
 
+      {/* Stays above the backdrop throughout, so the pill never dims. */}
       <motion.div
-        className={`pointer-events-none fixed inset-x-0 bottom-5 flex justify-center ${
-          open ? 'z-[60] px-5' : 'z-40 px-5'
-        }`}
+        className="pointer-events-none fixed inset-x-5 bottom-5 z-[60] flex justify-center"
         animate={{ y: hidden ? 96 : 0, opacity: hidden ? 0 : 1 }}
       >
-        {open ? (
-          <motion.nav
-            layoutId="toc"
-            id="toc-panel"
-            aria-label="Table of contents"
-            className="pointer-events-auto w-full max-w-md overflow-hidden bg-neutral-950 text-white shadow-2xl shadow-black/30 ring-1 ring-white/10"
-            style={{ borderRadius: 28 }}
-          >
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { delay: 0.05 } }}
+        <MorphSurface
+          open={open}
+          instant={!morph}
+          collapsedWidth={340}
+          expandedWidth={448}
+          className="bg-neutral-950 text-white shadow-xl shadow-black/25 ring-1 ring-white/10"
+          collapsed={
+            <button
+              ref={pillRef}
+              type="button"
+              onClick={() => {
+                setMorph(true);
+                setOpen(true);
+              }}
+              aria-expanded={open}
+              aria-controls="toc-panel"
+              aria-label={`Table of contents. Reading: ${current.text}`}
+              className="flex w-full cursor-pointer items-center gap-3 py-2 pl-5 pr-2 text-left outline-none focus-visible:bg-white/10"
             >
+              <CurrentSection heading={current} progress={progress} />
+            </button>
+          }
+          expanded={
+            <nav id="toc-panel" aria-label="Table of contents">
               <div className="px-6 pb-2 pt-5 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500">
                 Table of contents
               </div>
@@ -209,35 +221,18 @@ export function TableOfContents() {
                   );
                 })}
               </div>
-            </motion.div>
 
-            <button
-              type="button"
-              onClick={() => close(true)}
-              aria-label="Close table of contents"
-              className="flex w-full cursor-pointer items-center gap-3 border-t border-white/10 py-3 pl-5 pr-3 text-left outline-none focus-visible:bg-white/5"
-            >
-              <CurrentSection heading={current} progress={progress} />
-            </button>
-          </motion.nav>
-        ) : (
-          <motion.button
-            ref={pillRef}
-            layoutId={morph ? 'toc' : undefined}
-            type="button"
-            onClick={() => {
-              setMorph(true);
-              setOpen(true);
-            }}
-            aria-expanded={false}
-            aria-controls="toc-panel"
-            aria-label={`Table of contents. Reading: ${current.text}`}
-            className="pointer-events-auto flex w-full max-w-xs cursor-pointer items-center gap-3 bg-neutral-950 py-2 pl-5 pr-2 text-left text-white shadow-xl shadow-black/25 ring-1 ring-white/10 outline-none focus-visible:ring-2 focus-visible:ring-white/50 sm:max-w-sm"
-            style={{ borderRadius: 999 }}
-          >
-            <CurrentSection heading={current} progress={progress} />
-          </motion.button>
-        )}
+              <button
+                type="button"
+                onClick={() => close(true)}
+                aria-label="Close table of contents"
+                className="flex w-full cursor-pointer items-center gap-3 border-t border-white/10 py-3 pl-5 pr-3 text-left outline-none focus-visible:bg-white/5"
+              >
+                <CurrentSection heading={current} progress={progress} />
+              </button>
+            </nav>
+          }
+        />
       </motion.div>
     </MotionConfig>,
     document.body
@@ -261,12 +256,8 @@ function CurrentSection({
 }) {
   return (
     <>
+      <span className="size-1.5 shrink-0 rounded-full bg-white" />
       <motion.span
-        layout="position"
-        className="size-1.5 shrink-0 rounded-full bg-white"
-      />
-      <motion.span
-        layout="position"
         key={heading.id}
         initial={{ opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
@@ -274,9 +265,7 @@ function CurrentSection({
       >
         {heading.text}
       </motion.span>
-      <motion.span layout="position" className="shrink-0">
-        <ProgressRing value={progress} />
-      </motion.span>
+      <ProgressRing value={progress} />
     </>
   );
 }
@@ -285,7 +274,7 @@ function ProgressRing({ value }: { value: number }) {
   const r = 9;
   const c = 2 * Math.PI * r;
   return (
-    <svg viewBox="0 0 24 24" className="size-7 -rotate-90" aria-hidden>
+    <svg viewBox="0 0 24 24" className="size-7 shrink-0 -rotate-90" aria-hidden>
       <circle
         cx="12"
         cy="12"

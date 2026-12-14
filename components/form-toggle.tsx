@@ -4,6 +4,7 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { usePathname } from 'next/navigation';
 import { isArticlePath } from '@/lib/routes';
 import { MailForm, type MailDraft } from './mail';
+import { MorphSurface } from './morph-surface';
 
 /**
  * A black pill in the bottom-right corner that grows into the contact form,
@@ -102,67 +103,65 @@ export const ContactButton = () => {
         )}
       </AnimatePresence>
 
+      {/* Stays above the backdrop throughout, so the pill never dims. */}
       <div
-        className={`pointer-events-none fixed inset-x-5 flex justify-end ${open ? 'z-[60]' : 'z-40'}`}
+        className="pointer-events-none fixed inset-x-5 z-[60] flex justify-end"
         style={{ bottom: `calc(1.25rem + ${viewportInset}px)` }}
       >
-        {open ? (
-          <motion.div
-            ref={panelRef}
-            layoutId="contact"
-            id="contact-panel"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="contact-title"
-            tabIndex={-1}
-            className="pointer-events-auto flex w-full max-w-sm flex-col overflow-hidden bg-neutral-950 text-white shadow-2xl shadow-black/30 ring-1 ring-white/10 outline-none"
-            style={{
-              borderRadius: 28,
-              maxHeight: `calc(100dvh - 2.5rem - ${viewportInset}px)`,
-            }}
-          >
-            <motion.div
-              className="min-h-0 overflow-y-auto overscroll-contain"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1, transition: { delay: 0.05 } }}
-            >
-              <div
-                id="contact-title"
-                className="px-6 pb-3 pt-5 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500"
-              >
-                Get in touch
-              </div>
-              <MailForm draft={draft} onDraftChange={setDraft} />
-            </motion.div>
-
+        <MorphSurface
+          open={open}
+          align="end"
+          expandedWidth={384}
+          className="bg-neutral-950 text-white shadow-xl shadow-black/25 ring-1 ring-white/10"
+          collapsed={
             <button
+              ref={pillRef}
               type="button"
-              onClick={close}
-              aria-label="Close contact form"
-              className="flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t border-white/10 py-3 pl-5 pr-4 text-left outline-none focus-visible:bg-white/5"
+              onClick={() => setOpen(true)}
+              aria-label="Open contact form"
+              aria-haspopup="dialog"
+              aria-expanded={open}
+              aria-controls="contact-panel"
+              className="flex cursor-pointer items-center gap-2.5 whitespace-nowrap py-3 pl-4 pr-5 outline-none focus-visible:bg-white/10"
             >
               <PillContent />
-              <motion.span layout="position" className="ml-auto text-zinc-400">
-                <IconClose className="size-5" />
-              </motion.span>
             </button>
-          </motion.div>
-        ) : (
-          <motion.button
-            ref={pillRef}
-            layoutId="contact"
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-label="Open contact form"
-            aria-haspopup="dialog"
-            aria-expanded={false}
-            aria-controls="contact-panel"
-            className="pointer-events-auto flex cursor-pointer items-center gap-2.5 bg-neutral-950 py-3 pl-4 pr-5 text-white shadow-xl shadow-black/25 ring-1 ring-white/10 outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-            style={{ borderRadius: 999 }}
-          >
-            <PillContent />
-          </motion.button>
-        )}
+          }
+          expanded={
+            <div
+              ref={panelRef}
+              id="contact-panel"
+              role="dialog"
+              aria-modal={open}
+              aria-labelledby="contact-title"
+              tabIndex={-1}
+              className="flex flex-col outline-none"
+              style={{ maxHeight: `calc(100dvh - 2.5rem - ${viewportInset}px)` }}
+            >
+              <div className="min-h-0 overflow-y-auto overscroll-contain">
+                <div
+                  id="contact-title"
+                  className="px-6 pb-3 pt-5 text-xs font-medium uppercase tracking-[0.12em] text-zinc-500"
+                >
+                  Get in touch
+                </div>
+                <MailForm draft={draft} onDraftChange={setDraft} />
+              </div>
+
+              <button
+                type="button"
+                onClick={close}
+                aria-label="Close contact form"
+                className="flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t border-white/10 py-3 pl-5 pr-4 text-left outline-none focus-visible:bg-white/5"
+              >
+                <PillContent />
+                <span className="ml-auto text-zinc-400">
+                  <IconClose className="size-5" />
+                </span>
+              </button>
+            </div>
+          }
+        />
       </div>
     </MotionConfig>
   )
@@ -171,12 +170,8 @@ export const ContactButton = () => {
 function PillContent() {
   return (
     <>
-      <motion.span layout="position" className="shrink-0">
-        <IconMessage className="size-5" />
-      </motion.span>
-      <motion.span layout="position" className="text-sm font-medium">
-        Say hi
-      </motion.span>
+      <IconMessage className="size-5 shrink-0" />
+      <span className="text-sm font-medium">Say hi</span>
     </>
   );
 }
