@@ -69,6 +69,13 @@ const allPosts: Post[] = [
     description:
       'Why we brag about exhaustion, defend the grind, and feel strange on a free Sunday.',
     date: '2026-12-11'
+  },
+  {
+    slug: '10',
+    title: 'The More You F**k Around, the More You Find Out',
+    description:
+      'Breaking things is the best teacher I know, and it compounds.',
+    date: '2026-12-14'
   }
 ];
 
