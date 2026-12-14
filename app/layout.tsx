@@ -83,7 +83,8 @@ function Footer() {
   ];
 
   return (
-    <footer className="mt-12 text-center">
+    // Bottom margin keeps the links clear of the contact pill at the end of the page.
+    <footer className="mt-12 mb-16 text-center">
       <div className="flex justify-center space-x-4 tracking-tight">
         {links.map((link) => (
           <a

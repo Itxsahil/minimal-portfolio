@@ -1,37 +1,42 @@
 "use client"
 import { useState } from "react";
-import { motion } from "motion/react";
 
-type MailFormProps = {
-  onClose: () => void;
+export type MailDraft = {
+  email: string;
+  message: string;
 };
 
-export const MailForm = ({ onClose }: MailFormProps) => {
-  const [formData, setFormData] = useState({
-    email: "",
-    message: "",
-  });
+type MailFormProps = {
+  /** Kept by the parent, so closing the panel by accident loses nothing. */
+  draft: MailDraft;
+  onDraftChange: (draft: MailDraft) => void;
+};
 
+const validateEmail = (email: string) =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+// 16px text: iOS zooms the page when a smaller input is focused.
+const field =
+  "w-full rounded-xl bg-white/5 px-3.5 py-2.5 text-base text-white placeholder:text-zinc-500 ring-1 ring-white/10 outline-none transition focus:ring-white/30";
+
+export const MailForm = ({ draft, onDraftChange }: MailFormProps) => {
   const [isMailSending, setIsMailSending] = useState(false);
   const [isMailSuccess, setIsMailSuccess] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
-
-  const validateEmail = (email: string) =>
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors([]);
     setIsMailSuccess(false);
 
-    // LOCAL VALIDATION (same as backend)
+    // Same checks as the API route, so most mistakes never leave the page.
     const validationErrors: string[] = [];
 
-    if (!formData.email || !validateEmail(formData.email)) {
+    if (!draft.email || !validateEmail(draft.email)) {
       validationErrors.push("A valid email address is required.");
     }
 
-    if (!formData.message || formData.message.trim().length < 10) {
+    if (!draft.message || draft.message.trim().length < 10) {
       validationErrors.push("Message must be at least 10 characters long.");
     }
 
@@ -48,22 +53,21 @@ export const MailForm = ({ onClose }: MailFormProps) => {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(draft),
       });
 
       const data = await res.json();
 
       if (!res.ok) {
         setErrors(data.errors || ["Something went wrong."]);
-        setIsMailSending(false);
         return;
       }
 
       setIsMailSuccess(true);
-      setFormData({ email: "", message: "" });
+      onDraftChange({ email: "", message: "" });
 
       setTimeout(() => setIsMailSuccess(false), 3000);
-    } catch (error) {
+    } catch {
       setErrors(["Failed to send message. Try again later."]);
     } finally {
       setIsMailSending(false);
@@ -71,88 +75,57 @@ export const MailForm = ({ onClose }: MailFormProps) => {
   };
 
   return (
-    <div
-      className="fixed inset-0 flex items-center justify-center z-50"
-      onClick={onClose}
-    >
-      <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="bg-white dark:bg-neutral-800 rounded-xl p-6 w-80 md:min-w-lg shadow-lg relative"
-        onClick={(event) => event.stopPropagation()}
+    <form onSubmit={handleSubmit} noValidate className="space-y-3 px-5 pb-5">
+      <label className="block">
+        <span className="mb-1.5 block text-xs font-medium text-zinc-400">
+          Email
+        </span>
+        <input
+          type="email"
+          autoComplete="email"
+          className={field}
+          placeholder="you@example.com"
+          value={draft.email}
+          onChange={(e) => onDraftChange({ ...draft, email: e.target.value })}
+        />
+      </label>
+
+      <label className="block">
+        <span className="mb-1.5 block text-xs font-medium text-zinc-400">
+          Message
+        </span>
+        <textarea
+          rows={4}
+          className={`${field} resize-none`}
+          placeholder="Your message..."
+          value={draft.message}
+          onChange={(e) => onDraftChange({ ...draft, message: e.target.value })}
+        />
+      </label>
+
+      {errors.length > 0 && (
+        <div role="alert" className="space-y-1 text-sm text-rose-400">
+          {errors.map((err) => (
+            <div key={err}>{err}</div>
+          ))}
+        </div>
+      )}
+
+      <button
+        type="submit"
+        disabled={isMailSending}
+        className={`w-full cursor-pointer rounded-xl py-2.5 text-sm font-medium outline-none transition focus-visible:ring-2 focus-visible:ring-white/50 disabled:cursor-wait disabled:opacity-60 ${
+          isMailSuccess
+            ? "bg-emerald-500 text-white"
+            : "bg-white text-neutral-950 hover:bg-zinc-200"
+        }`}
       >
-        <button
-          type="button"
-          aria-label="Close contact form"
-          onClick={onClose}
-          className="absolute right-3 top-3 rounded p-1 text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-100"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <path d="m6 6 12 12M18 6 6 18" />
-          </svg>
-        </button>
-        <h2 className="text-2xl font-bold mb-4 text-balance dark:text-white text-center">
-          Get in Touch
-        </h2>
+        {isMailSending ? "Sending..." : isMailSuccess ? "Sent. Thank you!" : "Send"}
+      </button>
 
-        {/* ERRORS */}
-        {errors.length > 0 && (
-          <div className="text-red-600 p-3 rounded mb-3 text-sm">
-            {errors.map((err, i) => (
-              <p key={i}>• {err}</p>
-            ))}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* EMAIL */}
-          <div>
-            <label className="block text-sm font-medium  dark:text-white">Email</label>
-            <input
-              type="email"
-              className="mt-1 w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none placeholder-zinc-400"
-              placeholder="you@example.com"
-              value={formData.email}
-              onChange={(e) =>
-                setFormData({ ...formData, email: e.target.value })
-              }
-            />
-          </div>
-
-          {/* MESSAGE */}
-          <div>
-            <label className="block text-sm font-medium  dark:text-white">
-              Message
-            </label>
-            <textarea
-              className="mt-1 w-full border border-gray-300 rounded-lg px-4 py-2 h-28 resize-none focus:outline-none placeholder-zinc-400"
-              placeholder="Your message..."
-              value={formData.message}
-              onChange={(e) =>
-                setFormData({ ...formData, message: e.target.value })
-              }
-            ></textarea>
-          </div>
-
-          {/* BUTTON OR LOADER */}
-          {isMailSending ? (
-            <div className="flex items-center justify-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-rose-400"></div>
-            </div>
-          ) : (
-            <button
-              type="submit"
-              className={`w-full py-2 px-4 rounded-lg transition text-white shadow 
-                ${isMailSuccess
-                  ? "bg-green-500"
-                  : "bg-rose-500 hover:bg-rose-600"
-                }`}
-            >
-              {isMailSuccess ? "Sent Successfully!" : "Send"}
-            </button>
-          )}
-        </form>
-      </motion.div>
-    </div>
+      <div aria-live="polite" className="sr-only">
+        {isMailSuccess ? "Message sent." : ""}
+      </div>
+    </form>
   );
 };
