@@ -1,35 +1,55 @@
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fleerob%2Fnext-mdx-blog)
+# sahilkhan.site
 
-# next-mdx-blog
+My corner of the internet. A slightly washed developer from India writes things down here, ships small experiments, and lets a cat chase your cursor.
 
-This is a blog template built with:
+Live at **[sahilkhan.site](https://sahilkhan.site)**.
 
-- **Framework**: [Next.js](https://nextjs.org)
-- **Deployment**: [Vercel](https://vercel.com)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com)
-- **Analytics**: [Vercel Analytics](https://vercel.com/analytics)
-- **Database** (Optional): [Postgres](https://vercel.com/postgres)
+## What's in here
 
-## Running Locally
+- **Writings** (`/b`): essays on JavaScript, infra, and the occasional detour into how our brains work.
+- **Shaders** (`/shaders`): fragment shaders running live in the browser, with the GLSL right under each one.
+- **Projects**: things I built because I wished they existed.
+- **The small stuff**: the oneko cat on the home page and `/b`, the floating table of contents on posts, and the pink contact button.
 
-This application requires Node.js v18.17+.
+## Stack
+
+Next.js 15, MDX, Tailwind v4, Motion, and Resend for the contact form. Hosted on Vercel.
+
+I try to keep it small. No CMS, no database, no state library. Posts are just MDX files in a folder.
+
+## Running it locally
 
 ```bash
-git clone https://github.com/leerob/next-mdx-blog.git
-cd next-mdx-blog
-pnpm install
-pnpm dev
+npm install
+npm run dev
 ```
 
-## Database (Optional)
+Then open [localhost:3000](http://localhost:3000).
 
-Create a `.env.local` file with your `POSTGRES_URL` environment variable to store redirects.
+Everything works out of the box except the contact form. That one needs a [Resend](https://resend.com) key in `.env.local`:
 
-```sql
-CREATE TABLE redirects (
-  id SERIAL PRIMARY KEY,
-  source VARCHAR(255) NOT NULL,
-  destination VARCHAR(255) NOT NULL,
-  permanent BOOLEAN NOT NULL
-);
+```bash
+NEXT_RESEND_API_KEY=your_key_here
 ```
+
+## Writing a new post
+
+Mostly a note for future me, because I always forget a step.
+
+1. Create `app/b/<n>/page.mdx`. Copy the top of an existing post for the metadata and the date line.
+2. Copy `opengraph-image.tsx` from another post into the same folder and change the title.
+3. Add the post to `app/b/posts.ts`, so it shows up on `/b`.
+4. Add it to the Writings list in `app/page.mdx`, so it shows up on the home page.
+
+Use `##` and `###` for sections. They become the table of contents automatically.
+
+## Credits
+
+- Started from Lee Robinson's [next-mdx-blog](https://github.com/leerob/next-mdx-blog) template, then slowly turned into mine.
+- The cat is [oneko.js](https://github.com/adryd325/oneko.js) by adryd325.
+
+---
+
+Take whatever code helps you. The writing is mine, though.
+
+If something's broken, the pink button on the site goes straight to me.
