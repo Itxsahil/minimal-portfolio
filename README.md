@@ -36,12 +36,14 @@ NEXT_RESEND_API_KEY=your_key_here
 
 Mostly a note for future me, because I always forget a step.
 
-1. Create `app/b/<n>/page.mdx`. Copy the top of an existing post: the metadata, the `<PostJsonLd slug="<n>" />` line, and the date line.
+1. Create `app/b/<slug>/page.mdx`, where the slug is a short readable name like `webrtc-complete-guide`. Copy the top of an existing post: the metadata, the `<PostJsonLd slug="<slug>" />` line, and the date line.
 2. Copy `opengraph-image.tsx` from another post into the same folder and change the title.
 3. Add the post to `app/b/posts.ts`, so it shows up on `/b`. The sitemap, RSS feed and `llms.txt` pick it up from there.
 4. Add it to the Writings list in `app/page.mdx`, so it shows up on the home page.
 
 Use `##` and `###` for sections. They become the table of contents automatically.
+
+If you ever rename a post, add its old address to `renamedPosts` in `next.config.ts`, so old links redirect to the new one.
 
 ## For search engines and AI
 
