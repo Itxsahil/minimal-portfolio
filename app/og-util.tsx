@@ -1,4 +1,5 @@
-import { ImageResponse } from 'next/og'
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
 
 export function OgTemplate({ title }: { title: string }) {
   return (
@@ -51,3 +52,13 @@ export const ogSize = {
 }
 
 export const contentType = 'image/png'
+
+/**
+ * A post's preview image: the pencil drawing in public/og/posts/<slug>.jpg,
+ * made by scripts/og-art. Served from the same /opengraph-image URL as
+ * before, so links, redirects and structured data keep working.
+ */
+export async function postOgImage(slug: string) {
+  const file = await readFile(path.join(process.cwd(), 'public', 'og', 'posts', `${slug}.jpg`))
+  return new Response(file, { headers: { 'Content-Type': 'image/jpeg' } })
+}

@@ -37,7 +37,7 @@ NEXT_RESEND_API_KEY=your_key_here
 Mostly a note for future me, because I always forget a step.
 
 1. Create `app/b/<slug>/page.mdx`, where the slug is a short readable name like `webrtc-complete-guide`. Copy the top of an existing post: the metadata, the `<PostJsonLd slug="<slug>" />` line, and the date line.
-2. Copy `opengraph-image.tsx` from another post into the same folder and change the title.
+2. Copy `opengraph-image.tsx` from another post into the same folder and change the alt text and slug. Then give the post a drawing and a stamp in `scripts/og-art/art.js` and run `node scripts/og-art/render.js <slug>` (needs Playwright). It writes `public/og/posts/<slug>.jpg`, the pencil-and-manga preview image.
 3. Add the post to `app/b/posts.ts`, so it shows up on `/b`. The sitemap, RSS feed and `llms.txt` pick it up from there.
 4. Add it to the Writings list in `app/page.mdx`, so it shows up on the home page.
 

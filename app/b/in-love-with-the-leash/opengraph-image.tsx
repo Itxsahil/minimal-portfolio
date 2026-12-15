@@ -1,13 +1,9 @@
-import { ImageResponse } from 'next/og'
-import { OgTemplate, ogSize } from '@/app/og-util'
+import { ogSize, postOgImage } from '@/app/og-util'
 
 export const alt = 'In Love With the Leash'
 export const size = ogSize
-export const contentType = 'image/png'
+export const contentType = 'image/jpeg'
 
-export default async function Image() {
-  return new ImageResponse(
-    <OgTemplate title="In Love With the Leash" />,
-    size,
-  )
+export default function Image() {
+  return postOgImage('in-love-with-the-leash')
 }
