@@ -69,6 +69,13 @@ const allPosts: Post[] = [
     description:
       'Why we brag about exhaustion, defend the grind, and feel strange on a free Sunday.',
     date: '2026-12-11'
+  },
+  {
+    slug: '10',
+    title: 'The Other Way Around',
+    description:
+      'Everyone talks about a blessing in disguise. This is about the other way around.',
+    date: '2026-12-15'
   }
 ];
 
