@@ -1,13 +1,9 @@
-import { ImageResponse } from 'next/og'
-import { OgTemplate, ogSize } from '@/app/og-util'
+import { ogSize, postOgImage } from '@/app/og-util'
 
 export const alt = 'Why a MacBook Sometimes Outperforms a Laptop With a Dedicated GPU'
 export const size = ogSize
-export const contentType = 'image/png'
+export const contentType = 'image/jpeg'
 
-export default async function Image() {
-  return new ImageResponse(
-    <OgTemplate title="Why a MacBook Sometimes Outperforms a Laptop With a Dedicated GPU" />,
-    size,
-  )
+export default function Image() {
+  return postOgImage('macbook-vs-dedicated-gpu')
 }

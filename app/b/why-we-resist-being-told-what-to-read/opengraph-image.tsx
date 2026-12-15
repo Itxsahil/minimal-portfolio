@@ -1,13 +1,9 @@
-import { ImageResponse } from 'next/og'
-import { OgTemplate, ogSize } from '@/app/og-util'
+import { ogSize, postOgImage } from '@/app/og-util'
 
 export const alt = 'Why We Resist Being Told What to Read'
 export const size = ogSize
-export const contentType = 'image/png'
+export const contentType = 'image/jpeg'
 
-export default async function Image() {
-  return new ImageResponse(
-    <OgTemplate title="Why We Resist Being Told What to Read" />,
-    size,
-  )
+export default function Image() {
+  return postOgImage('why-we-resist-being-told-what-to-read')
 }

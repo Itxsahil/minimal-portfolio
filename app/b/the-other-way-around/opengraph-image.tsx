@@ -1,13 +1,9 @@
-import { ImageResponse } from 'next/og'
-import { OgTemplate, ogSize } from '@/app/og-util'
+import { ogSize, postOgImage } from '@/app/og-util'
 
 export const alt = 'The Other Way Around'
 export const size = ogSize
-export const contentType = 'image/png'
+export const contentType = 'image/jpeg'
 
-export default async function Image() {
-  return new ImageResponse(
-    <OgTemplate title="The Other Way Around" />,
-    size,
-  )
+export default function Image() {
+  return postOgImage('the-other-way-around')
 }

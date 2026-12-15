@@ -1,13 +1,9 @@
-import { ImageResponse } from 'next/og'
-import { OgTemplate, ogSize } from '@/app/og-util'
+import { ogSize, postOgImage } from '@/app/og-util'
 
 export const alt = 'Understanding WebRTC — Real-Time Communication in the Browser'
 export const size = ogSize
-export const contentType = 'image/png'
+export const contentType = 'image/jpeg'
 
-export default async function Image() {
-  return new ImageResponse(
-    <OgTemplate title="Understanding WebRTC — Real-Time Communication in the Browser" />,
-    size,
-  )
+export default function Image() {
+  return postOgImage('webrtc-complete-guide')
 }
