@@ -440,4 +440,20 @@ function page({ slug, title }) {
 </body></html>`;
 }
 
-module.exports = { page, STAMPS };
+// Just the drawing panel, cropped to its inked frame: shown at the top of
+// each post. No title or stamp, since the post already shows its title.
+function panelPage(slug) {
+  return `<!DOCTYPE html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=block">
+<style>*{margin:0}body{width:646px;height:556px;overflow:hidden;background:${PAPER}}</style></head><body>
+<svg width="646" height="556" viewBox="0 0 646 556" xmlns="http://www.w3.org/2000/svg">
+  <defs>${DEFS}<clipPath id="panel"><rect x="0" y="0" width="640" height="550"/></clipPath></defs>
+  <g transform="translate(3 3)">
+    <rect x="-3" y="-3" width="646" height="556" fill="${PAPER}"/>
+    <g clip-path="url(#panel)">${MOTIFS[slug]()}</g>
+    ${sk('M0 0 H640 V550 H0 Z', 6)}
+  </g>
+</svg></body></html>`;
+}
+
+module.exports = { page, panelPage, STAMPS };

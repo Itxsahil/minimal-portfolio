@@ -1,5 +1,6 @@
 import { createArticleMetadata } from '@/app/metadata'
 import { PostJsonLd } from '@/components/json-ld'
+import { PostHero } from '@/components/post-hero'
 
 export const metadata = createArticleMetadata({
   title: "Unlocking Metaprogramming in JavaScript: Proxies and Reflect",
@@ -14,6 +15,8 @@ export const metadata = createArticleMetadata({
 <p className="text-sm text-gray-400 dark:text-gray-500 mb-8 font-mono">
   May 25, 2025
 </p>
+
+<PostHero slug="javascript-proxies-and-reflect" />
 
 Welcome back to the blog! Today, we're diving into two powerful features introduced in ES6 (ECMAScript 2015) that unlock a new level of control and flexibility in JavaScript: **`Proxy`** and **`Reflect`**.
 
