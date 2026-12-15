@@ -1,17 +1,20 @@
-// Renders the pencil-and-manga preview image for every post into
-// public/og/posts/<slug>.jpg. Needs Playwright with Chromium:
+// Renders the pencil-and-manga art for every post: the link preview image
+// public/og/posts/<slug>.jpg and the drawing shown at the top of the post,
+// public/og/panels/<slug>.jpg. Needs Playwright with Chromium:
 //   node scripts/og-art/render.js            (all posts)
 //   node scripts/og-art/render.js <slug>     (one post)
 // A new post needs a drawing in MOTIFS and a stamp in STAMPS (art.js).
 const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
-const { page, STAMPS } = require('./art.js');
+const { page, panelPage, STAMPS } = require('./art.js');
 
 const root = path.join(__dirname, '..', '..');
 const src = fs.readFileSync(path.join(root, 'app/b/posts.ts'), 'utf8');
 const posts = [...src.matchAll(/slug: '([^']+)',\s*title: '([^']+)'/g)].map((m) => ({ slug: m[1], title: m[2] }));
 const outDir = path.join(root, 'public/og/posts');
+const panelDir = path.join(root, 'public/og/panels');
+fs.mkdirSync(panelDir, { recursive: true });
 const only = process.argv[2];
 
 (async () => {
@@ -20,6 +23,7 @@ const only = process.argv[2];
 
   const browser = await chromium.launch();
   const tab = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
+  const panelTab = await browser.newPage({ viewport: { width: 646, height: 556 }, deviceScaleFactor: 2 });
   for (const post of posts) {
     if ((only && post.slug !== only) || !STAMPS[post.slug]) continue;
     await tab.setContent(page(post), { waitUntil: 'networkidle' });
@@ -33,6 +37,12 @@ const only = process.argv[2];
     const file = path.join(outDir, `${post.slug}.jpg`);
     await tab.screenshot({ path: file, type: 'jpeg', quality: 82 });
     console.log(`${post.slug}.jpg`, Math.round(fs.statSync(file).size / 1024), 'KB');
+
+    // The drawing alone, at 2x for sharp screens.
+    await panelTab.setContent(panelPage(post.slug), { waitUntil: 'networkidle' });
+    const panelFile = path.join(panelDir, `${post.slug}.jpg`);
+    await panelTab.screenshot({ path: panelFile, type: 'jpeg', quality: 78 });
+    console.log(`  panel`, Math.round(fs.statSync(panelFile).size / 1024), 'KB');
   }
   await browser.close();
 })();
