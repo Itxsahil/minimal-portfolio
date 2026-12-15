@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { formatPostDate, posts, postYear } from './posts';
+import { BlogJsonLd } from '@/components/json-ld';
 
 const title = 'Writings';
 const description =
@@ -32,6 +33,7 @@ const years = [...new Set(posts.map((post) => postYear(post.date)))];
 export default function Writings() {
   return (
     <section>
+      <BlogJsonLd />
       <h1 className="font-bold text-4xl pt-12 mb-0">{title}</h1>
       <p className="text-gray-800 dark:text-zinc-300 tracking-tight">
         {posts.length} posts, newest first.

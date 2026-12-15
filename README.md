@@ -36,12 +36,18 @@ NEXT_RESEND_API_KEY=your_key_here
 
 Mostly a note for future me, because I always forget a step.
 
-1. Create `app/b/<n>/page.mdx`. Copy the top of an existing post for the metadata and the date line.
+1. Create `app/b/<n>/page.mdx`. Copy the top of an existing post: the metadata, the `<PostJsonLd slug="<n>" />` line, and the date line.
 2. Copy `opengraph-image.tsx` from another post into the same folder and change the title.
-3. Add the post to `app/b/posts.ts`, so it shows up on `/b`.
+3. Add the post to `app/b/posts.ts`, so it shows up on `/b`. The sitemap, RSS feed and `llms.txt` pick it up from there.
 4. Add it to the Writings list in `app/page.mdx`, so it shows up on the home page.
 
 Use `##` and `###` for sections. They become the table of contents automatically.
+
+## For search engines and AI
+
+- `lib/site.ts` holds who I am, my profiles and projects. Structured data, `/llms.txt` and `/feed.xml` all read from it.
+- Every page carries schema.org data about me; posts also describe themselves as articles.
+- `/sitemap.xml`, `/feed.xml` and `/llms.txt` are generated at build time.
 
 ## Credits
 
