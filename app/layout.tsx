@@ -4,12 +4,16 @@ import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
 import { ContactButton } from '@/components/form-toggle';
 import { Oneko } from '@/components/oneko';
 import { Analytics } from '@vercel/analytics/next';
+import { SiteJsonLd } from '@/components/json-ld';
 export const metadata: Metadata = {
   title: "Sahil Khan – Full-Stack Developer & Technical Writer",
   description:
     "Explore the portfolio of Sahil Khan, a passionate Full-Stack Developer and Technical Writer. Showcasing web development projects, insightful blog posts, and creative problem solving with modern tech stacks.",
   alternates: {
     canonical: '/',
+    types: {
+      'application/rss+xml': [{ url: '/feed.xml', title: "Sahil Khan's writings" }],
+    },
   },
   authors: [{ name: 'Sahil Khan', url: 'https://www.sahilkhan.site' }],
   creator: 'Sahil Khan',
@@ -66,6 +70,7 @@ export default function RootLayout({
           </main>
           <Footer />
         </div>
+        <SiteJsonLd />
         <Oneko />
         <Analytics />
         <ContactButton/>

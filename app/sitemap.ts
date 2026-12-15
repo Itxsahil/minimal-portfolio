@@ -1,38 +1,23 @@
-import { promises as fs } from "fs";
-import path from "path";
+import type { MetadataRoute } from 'next';
+import { posts } from './b/posts';
+import { SITE_URL } from '@/lib/site';
 
-const SITE_URL = "https://www.sahilkhan.site";
+/**
+ * Pages for crawlers, with real dates: a post's date is when it was
+ * published, and the home page and writings index change when a post is
+ * added. Posts come from posts.ts, so a draft folder that is not listed
+ * there stays out.
+ */
+export default function sitemap(): MetadataRoute.Sitemap {
+  const latest = posts[0]?.date;
 
-async function getNoteSlugs(dir: string) {
-  const entries = await fs.readdir(dir, {
-    recursive: true,
-    withFileTypes: true,
-  });
-  return entries
-    .filter((entry) => entry.isFile() && entry.name === "page.mdx")
-    .map((entry) => {
-      const relativePath = path.relative(
-        dir,
-        path.join(entry.parentPath, entry.name)
-      );
-      return path.dirname(relativePath);
-    })
-    .map((slug) => slug.replace(/\\/g, "/"));
-}
-
-export default async function sitemap() {
-  const notesDirectory = path.join(process.cwd(), "app", "b");
-  const slugs = await getNoteSlugs(notesDirectory);
-
-  const notes = slugs.map((slug) => ({
-    url: `${SITE_URL}/b/${slug}`,
-    lastModified: new Date().toISOString(),
-  }));
-
-  const routes = ["", "/b", "/shaders", "/work"].map((route) => ({
-    url: `${SITE_URL}${route}`,
-    lastModified: new Date().toISOString(),
-  }));
-
-  return [...routes, ...notes];
+  return [
+    { url: SITE_URL, lastModified: latest },
+    { url: `${SITE_URL}/b`, lastModified: latest },
+    { url: `${SITE_URL}/shaders` },
+    ...posts.map((post) => ({
+      url: `${SITE_URL}/b/${post.slug}`,
+      lastModified: post.date,
+    })),
+  ];
 }
